@@ -1,0 +1,33 @@
+# Ignorar ambiente virtual Python
+.venv/
+venv/
+env/
+
+# Arquivos de cache Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Arquivos de teste e desenvolvimento
+test_*.py
+comparison_results.txt
+
+# Firebase (não usado no Render)
+firebase/
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Arquivos de log
+*.log
+
+# Arquivos específicos do deploy anterior
+Dockerfile
+.dockerignore
+deploy_log*.txt

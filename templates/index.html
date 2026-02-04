@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscador de Licenças de Filmes</title>
+    <meta name="description" content="Sistema de busca de licenças de filmes para Brasil e México">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">🎬</span>
+                    <h1>Licenças de Filmes</h1>
+                </div>
+                <button class="theme-toggle" id="themeToggle" aria-label="Alternar tema">
+                    <span class="theme-icon">🌙</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Search Section -->
+            <section class="search-section">
+                <div class="search-card">
+                    <h2>Buscar Licenças</h2>
+
+                    <!-- Mode Toggle -->
+                    <div class="mode-toggle">
+                        <button class="mode-btn active" id="singleModeBtn" data-mode="single">
+                            🔍 Busca Única
+                        </button>
+                        <button class="mode-btn" id="batchModeBtn" data-mode="batch">
+                            📋 Busca em Lote
+                        </button>
+                    </div>
+
+                    <!-- Single Search -->
+                    <div class="search-mode" id="singleMode">
+                        <p class="search-subtitle">Digite palavras-chave para buscar</p>
+                        <div class="search-box">
+                            <input type="text" id="searchInput" placeholder="Ex: Killers Anonymous (2019), matrix..."
+                                autocomplete="off">
+                            <button id="searchBtn" class="search-btn">
+                                <span class="btn-text">Buscar</span>
+                                <span class="btn-icon">🔍</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Batch Search -->
+                    <div class="search-mode" id="batchMode" style="display: none;">
+                        <p class="search-subtitle">Cole os Video IDs e Títulos em campos separados (um por linha). Eles
+                            serão associados pela ordem das linhas.</p>
+                        <div class="batch-fields-container">
+                            <div class="batch-field">
+                                <label for="videoIdsInput">Video IDs</label>
+                                <textarea id="videoIdsInput" class="batch-textarea"
+                                    placeholder="Cole aqui os Video IDs (um por linha)&#10;Exemplo:&#10;abc123xyz&#10;def456uvw&#10;ghi789rst"
+                                    rows="8"></textarea>
+                            </div>
+                            <div class="batch-field">
+                                <label for="batchInput">Títulos</label>
+                                <textarea id="batchInput" class="batch-textarea"
+                                    placeholder="Cole aqui os títulos dos filmes (um por linha)&#10;Exemplo:&#10;Killers Anonymous&#10;The Matrix&#10;Godzilla vs Kong"
+                                    rows="8"></textarea>
+                            </div>
+                        </div>
+                        <div class="batch-actions">
+                            <span class="line-count" id="lineCount">0 filmes</span>
+                            <button id="batchSearchBtn" class="search-btn">
+                                <span class="btn-text">Buscar Todos</span>
+                                <span class="btn-icon">🔍</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <p class="search-hint">Busca por correspondência exata e aproximada</p>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section" id="resultsSection">
+                <!-- Loading State -->
+                <div class="loading-state" id="loadingState" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Buscando licenças...</p>
+                </div>
+
+                <!-- Message State -->
+                <div class="message-state" id="messageState" style="display: none;">
+                    <span class="message-icon">📋</span>
+                    <p id="messageText"></p>
+                </div>
+
+                <!-- Batch Results Summary -->
+                <div class="batch-summary" id="batchSummary" style="display: none;">
+                    <div class="summary-card found clickable" data-filter="exact">
+                        <span class="summary-number" id="foundExactCount">0</span>
+                        <span class="summary-label">Encontrados (Exato)</span>
+                    </div>
+                    <div class="summary-card approximate clickable" data-filter="approximate">
+                        <span class="summary-number" id="foundApproxCount">0</span>
+                        <span class="summary-label">Aproximados</span>
+                    </div>
+                    <div class="summary-card insufficient clickable" data-filter="insufficient">
+                        <span class="summary-number" id="insufficientCount">0</span>
+                        <span class="summary-label">Insuficientes</span>
+                    </div>
+                    <div class="summary-card not-found clickable" data-filter="not_found">
+                        <span class="summary-number" id="notFoundCount">0</span>
+                        <span class="summary-label">Não Encontrados</span>
+                    </div>
+                </div>
+
+                <!-- Filter Tabs -->
+                <div class="filter-tabs" id="filterTabs" style="display: none;">
+                    <button class="filter-tab active" data-filter="all">📋 Todos</button>
+                    <button class="filter-tab" data-filter="exact">✅ Exatos</button>
+                    <button class="filter-tab" data-filter="approximate">🔍 Aproximados</button>
+                    <button class="filter-tab" data-filter="insufficient">⚠️ Insuficientes</button>
+                    <button class="filter-tab" data-filter="not_found">❌ Não Encontrados</button>
+                </div>
+
+                <!-- Batch Results Table -->
+                <div class="results-container" id="batchResultsContainer" style="display: none;">
+                    <div class="results-header">
+                        <h3>📋 Resultados da Busca em Lote</h3>
+                        <span class="results-count" id="batchResultsCount"></span>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table class="results-table batch-table">
+                            <thead>
+                                <tr>
+                                    <th>Busca</th>
+                                    <th>Video ID</th>
+                                    <th>Status</th>
+                                    <th>Título Encontrado</th>
+                                    <th>Expiração BR</th>
+                                    <th>Expiração MX</th>
+                                </tr>
+                            </thead>
+                            <tbody id="batchResultsBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Exact Results Table -->
+                <div class="results-container" id="resultsContainer" style="display: none;">
+                    <div class="results-header">
+                        <h3>✅ Resultados Exatos</h3>
+                        <span class="results-count" id="resultsCount"></span>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table class="results-table">
+                            <thead>
+                                <tr>
+                                    <th>Título</th>
+                                    <th>Expiração Brasil</th>
+                                    <th>Expiração México</th>
+                                </tr>
+                            </thead>
+                            <tbody id="resultsBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Approximate Results Table -->
+                <div class="results-container approximate-container" id="approximateContainer" style="display: none;">
+                    <div class="results-header approximate-header">
+                        <h3>🔍 Resultados Aproximados</h3>
+                        <span class="results-count approximate-count" id="approximateCount"></span>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table class="results-table">
+                            <thead>
+                                <tr>
+                                    <th>Título</th>
+                                    <th>Expiração Brasil</th>
+                                    <th>Expiração México</th>
+                                </tr>
+                            </thead>
+                            <tbody id="approximateBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>One Big Media - Sistema de Licenças</p>
+        </footer>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+
+</html>
